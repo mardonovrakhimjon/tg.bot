@@ -1,38 +1,35 @@
-from telegram.ext import Updater, MessageHandler, CommandHandler, Filters
+from telegram.ext import CallbackContext
+from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
 
-from settings import settings
-from handlers import (
-    start,
-    echo_text,
-    echo_photo,
-    main_menu,
-    products_menu,
-)
+from messages import messages
 
 
-def main():
-    updater = Updater(token=settings.TOKEN)
-    dispatcher = updater.dispatcher
-
-    dispatcher.add_handler(handler=CommandHandler(command="start", callback=start))
-    dispatcher.add_handler(
-        handler=MessageHandler(filters=Filters.text("Bosh Sahifa"), callback=main_menu)
-    )
-    dispatcher.add_handler(
-        handler=MessageHandler(
-            filters=Filters.text("Mahsulotlar"), callback=products_menu
-        )
-    )
-    dispatcher.add_handler(
-        handler=MessageHandler(filters=Filters.text, callback=echo_text)
-    )
-    dispatcher.add_handler(
-        handler=MessageHandler(filters=Filters.photo, callback=echo_photo)
+def start(update: Update, context: CallbackContext):
+    update.message.reply_text(
+        messages["start"].format(update.message.from_user.full_name),
+        reply_markup=ReplyKeyboardMarkup(
+            keyboard=[
+                [
+                    KeyboardButton(text="Bosh Sahifa"),
+                    KeyboardButton(text="Mahsulotlar"),
+                ]
+            ],
+            resize_keyboard=True,
+        ),
     )
 
-    updater.start_polling()
-    updater.idle()
+
+def echo_text(update: Update, context: CallbackContext):
+    update.message.reply_text(update.message.text)
 
 
-if __name__ == "__main__":
-    main()
+def echo_photo(update: Update, context: CallbackContext):
+    update.message.reply_photo(update.message.photo[-1])
+
+
+def main_menu(update: Update, context: CallbackContext):
+    update.message.reply_text("Bosh sahifaga kirdingiz")
+
+
+def products_menu(update: Update, context: CallbackContext):
+    update.message.reply_text("Mahsulotlar sahifaga kirdingiz")
